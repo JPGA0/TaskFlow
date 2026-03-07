@@ -50,4 +50,9 @@ async def test_login_with_invalid_credentials_fails(client: AsyncClient) -> None
         json={"email": "unknown@taskflow.dev", "password": "badpass"},
     )
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
-*** End Patch}
+
+
+@pytest.mark.anyio
+async def test_me_requires_authentication(client: AsyncClient) -> None:
+    response = await client.get("/api/v1/auth/me")
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
