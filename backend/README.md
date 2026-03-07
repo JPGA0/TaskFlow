@@ -1,33 +1,37 @@
 # TaskFlow Backend
 
-API REST desarrollada con FastAPI para el proyecto TaskFlow. Implementa autenticación JWT y operaciones CRUD para tableros, listas y tarjetas.
+FastAPI backend for TaskFlow (Trello-like). Provides REST APIs, JWT auth, and WebSocket-ready foundations.
 
 ## Stack
 - Python 3.11
 - FastAPI
 - SQLAlchemy 2.0 (async)
+- PostgreSQL
 - Alembic
-- PostgreSQL 16
-- Redis (preparado para sesiones y pub/sub)
+- Redis (used for sessions / pub-sub when WS is enabled)
 
-## Requisitos
+## Requirements
 - Python 3.11
 - PostgreSQL 16
 - Redis
 
-## Variables de entorno
-Crea `backend/.env` a partir de `backend/.env.example`.
+## Environment Variables
+Create `backend/.env` with at least:
 
-Variables clave:
-- `DATABASE_URL`
-- `REDIS_URL`
-- `SECRET_KEY`
-- `ALGORITHM`
-- `ACCESS_TOKEN_EXPIRE_MINUTES`
-- `REFRESH_TOKEN_EXPIRE_DAYS`
-- `CORS_ORIGINS`
+```
+DATABASE_URL=postgresql+asyncpg://localhost/taskflow_dev
+REDIS_URL=redis://localhost:6379
+SECRET_KEY=dev-secret-key
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+REFRESH_TOKEN_EXPIRE_DAYS=7
+ENVIRONMENT=development
+CORS_ORIGINS=http://localhost:5173
+GOOGLE_CLIENT_ID=your-google-client-id
+CLOUDINARY_URL=cloudinary://key:secret@cloud
+```
 
-## Inicio local
+## Local Setup
 ```
 cd backend
 python -m venv .venv
@@ -38,30 +42,36 @@ alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 ```
 
-## Endpoints
+## API
 - Base URL: `http://localhost:8000/api/v1`
-- Swagger: `http://localhost:8000/docs`
+- Docs (Swagger): `http://localhost:8000/docs`
 
-## Comandos comunes
+## Common Commands
 ```
+# Run tests
 pytest -v
-alembic revision --autogenerate -m "descripcion"
+
+# New migration
+alembic revision --autogenerate -m "description"
+
+# Apply migrations
 alembic upgrade head
 ```
 
-## Estructura
+## Project Structure
 ```
 backend/
   app/
-    api/        Rutas
-    core/       Config y seguridad
-    db/         Sesiones y base
-    models/     Modelos SQLAlchemy
-    schemas/    Esquemas Pydantic
-    services/   Lógica de negocio
-  alembic/      Migraciones
-  tests/        Pruebas
+    api/            # Route definitions
+    core/           # Settings and security
+    db/             # Session and base
+    models/         # SQLAlchemy models
+    schemas/        # Pydantic schemas
+    services/       # Business logic
+  alembic/          # Migrations
+  tests/            # Pytest suite
 ```
 
-## Nota
-No subir `.env` ni `.venv` al repositorio.
+## Notes
+- The repository ignores `.venv`, cache folders, and local env files via `.gitignore`.
+- WebSockets and real-time features can be enabled as the project advances.

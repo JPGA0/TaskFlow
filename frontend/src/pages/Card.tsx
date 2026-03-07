@@ -4,6 +4,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useCardModalStore } from '../store/cardModal';
 import { GripVertical, Calendar, X } from 'lucide-react';
+import { useConfirmStore } from '../store/confirm';
 
 interface CardProps {
   id: string;
@@ -18,6 +19,7 @@ export default function Card({ id, title, description, position, due_date, listI
   const token = useAuthStore((s) => s.token);
   const deleteCard = useDeleteCard(listId, token);
   const { openModal } = useCardModalStore();
+  const confirm = useConfirmStore((s) => s.confirm);
 
   const {
     attributes,
@@ -40,10 +42,14 @@ export default function Card({ id, title, description, position, due_date, listI
     transition: transition || 'transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94)',
   };
 
-  const handleDelete = () => {
-    if (confirm('¿Estás seguro de que quieres eliminar esta tarjeta?')) {
-      deleteCard.mutate(id);
-    }
+  const handleDelete = async () => {
+    const ok = await confirm({
+      title: 'Eliminar tarjeta',
+      message: '¿Estás seguro de que quieres eliminar esta tarjeta?',
+      confirmText: 'Eliminar',
+      tone: 'danger',
+    });
+    if (ok) deleteCard.mutate(id);
   };
 
   return (

@@ -3,6 +3,7 @@ import { useBoards, useCreateBoard, useUpdateBoard, useDeleteBoard } from '../ho
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ClipboardList, Pencil, Trash2, X } from 'lucide-react';
+import { useConfirmStore } from '../store/confirm';
 
 const BOARD_COLORS = [
   { name: 'Azul Mac', value: '#3b82f6' },
@@ -25,6 +26,7 @@ export default function BoardsPage() {
   const createBoard = useCreateBoard(token);
   const updateBoard = useUpdateBoard(token);
   const deleteBoard = useDeleteBoard(token);
+  const confirm = useConfirmStore((s) => s.confirm);
   const navigate = useNavigate();
   const [showModal, setShowModal] = useState(false);
   const [editingBoard, setEditingBoard] = useState<any>(null);
@@ -58,10 +60,14 @@ export default function BoardsPage() {
     setShowModal(true);
   };
 
-  const handleDelete = (boardId: string) => {
-    if (window.confirm('¿Estás seguro de que quieres eliminar este tablero? Esta acción no se puede deshacer.')) {
-      deleteBoard.mutate(boardId);
-    }
+  const handleDelete = async (boardId: string) => {
+    const ok = await confirm({
+      title: 'Eliminar tablero',
+      message: '¿Estás seguro de que quieres eliminar este tablero? Esta acción no se puede deshacer.',
+      confirmText: 'Eliminar',
+      tone: 'danger',
+    });
+    if (ok) deleteBoard.mutate(boardId);
   };
 
   const handleSubmit = (e: React.FormEvent) => {

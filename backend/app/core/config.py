@@ -23,6 +23,11 @@ class Settings(BaseSettings):
 
     cors_origins: List[AnyHttpUrl | str] = ["http://localhost:5173"]
 
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_redirect_uri: str = ""
+    frontend_url: str = "http://localhost:5173"
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def assemble_cors(cls, value: List[str] | str) -> List[str]:

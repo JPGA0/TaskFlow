@@ -11,6 +11,7 @@ import api from '../api';
 import CardModal from './CardModal';
 import BackgroundEffect from '../components/BackgroundEffect';
 import { Calendar, X } from 'lucide-react';
+import { useConfirmStore } from '../store/confirm';
 
 export default function BoardDetailPage() {
   const { boardId } = useParams();
@@ -19,6 +20,7 @@ export default function BoardDetailPage() {
   const { data: lists, isLoading: listsLoading } = useLists(boardId!, token);
   const createList = useCreateList(boardId!, token);
   const deleteList = useDeleteList(token);
+  const confirm = useConfirmStore((s) => s.confirm);
   const [showAddList, setShowAddList] = useState(false);
   const [newListTitle, setNewListTitle] = useState('');
   const [allCards, setAllCards] = useState<any[]>([]);
@@ -488,8 +490,14 @@ export default function BoardDetailPage() {
                         Restaurar
                       </button>
                       <button
-                        onClick={() => {
-                          if (confirm('¿Eliminar esta lista archivada?')) deleteList.mutate(list.id);
+                        onClick={async () => {
+                          const ok = await confirm({
+                            title: 'Eliminar lista archivada',
+                            message: '¿Eliminar esta lista archivada? Esta acción no se puede deshacer.',
+                            confirmText: 'Eliminar',
+                            tone: 'danger',
+                          });
+                          if (ok) deleteList.mutate(list.id);
                         }}
                         className="rounded-lg bg-red-600/80 px-3 py-1 text-xs font-semibold text-white hover:bg-red-600"
                       >

@@ -9,6 +9,8 @@ import RegisterPage from './pages/Register';
 import BoardsPage from './pages/Boards';
 import BoardDetailPage from './pages/BoardDetail';
 import Protected from './pages/Protected';
+import ConfirmDialog from './components/ConfirmDialog';
+import OAuthCallback from './pages/OAuthCallback';
 
 import './index.css'
 
@@ -20,6 +22,10 @@ const router = createBrowserRouter([
   {
     path: '/register',
     element: <RegisterPage />,
+  },
+  {
+    path: '/oauth/callback',
+    element: <OAuthCallback />,
   },
   {
     path: '/',
@@ -69,6 +75,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      <ConfirmDialog />
       <ReactQueryDevtools initialIsOpen={false} />
     </QueryClientProvider>
   </StrictMode>,

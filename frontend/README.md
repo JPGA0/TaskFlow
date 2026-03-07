@@ -1,54 +1,59 @@
 # TaskFlow Frontend
 
-Cliente React para TaskFlow. Interfaz tipo Trello con drag and drop, diseño consistente y rendimiento optimizado.
+React client for TaskFlow. Focused on a Trello-like UX with drag and drop, clean visual system, and responsive layout.
 
 ## Stack
-- React 19 + Vite 8
+- React (Vite)
 - TypeScript
 - Tailwind CSS
 - React Query
 - Zustand
-- dnd‑kit
-- lucide‑react
+- dnd-kit
+- lucide-react
 
-## Requisitos
+## Requirements
 - Node.js 20
 - npm 10+
 
-## Variables de entorno
-Crea `frontend/.env.local` a partir de `frontend/.env.local.example`.
+## Environment Variables
+Create `frontend/.env.local`:
 
 ```
 VITE_API_URL=http://localhost:8000/api/v1
 VITE_WS_URL=ws://localhost:8000/ws
 ```
 
-## Inicio local
+## Local Setup
 ```
 cd frontend
 npm install
-cp .env.local.example .env.local
 npm run dev
 ```
 
-App: `http://localhost:5173`
+App URL: `http://localhost:5173`
 
 ## Scripts
 ```
+# Development
 npm run dev
+
+# Build
 npm run build
+
+# Lint
 npm run lint
 ```
 
-## Estructura
+## Structure
 ```
 frontend/
   src/
-    pages/      Vistas
-    hooks/      React Query hooks
-    store/      Zustand stores
-    components/ UI reutilizable
+    pages/          # Route views
+    hooks/          # React Query hooks
+    store/          # Zustand stores
+    components/     # Reusable UI
 ```
 
-## Nota
-No subir `node_modules` ni `.env.local` al repositorio.
+## Notes
+- The project uses React Query caching; when debugging, check query keys in hooks.
+- Drag and drop uses dnd-kit with separate contexts for lists and cards.

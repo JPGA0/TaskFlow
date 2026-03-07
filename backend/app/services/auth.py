@@ -40,6 +40,23 @@ async def create_user(session: AsyncSession, user_in: UserCreate) -> User:
     return user
 
 
+async def create_oauth_user(session: AsyncSession, email: str, name: str, avatar_url: Optional[str]) -> User:
+    user = User(
+        email=email.lower(),
+        name=name,
+        avatar_url=avatar_url,
+        hashed_password=get_password_hash(email + "_oauth"),
+    )
+    session.add(user)
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        raise
+    await session.refresh(user)
+    return user
+
+
 async def authenticate_user(session: AsyncSession, email: str, password: str) -> Optional[User]:
     user = await get_user_by_email(session, email.lower())
     if not user:

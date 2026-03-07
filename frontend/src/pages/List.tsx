@@ -9,6 +9,7 @@ import { useDndMonitor } from '@dnd-kit/core';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Pencil, Palette, Copy, Archive, Trash2, X, ListChecks, RotateCcw, GripVertical } from 'lucide-react';
+import { useConfirmStore } from '../store/confirm';
 
 interface ListProps {
   id: string;
@@ -28,6 +29,7 @@ export default function List({ id, title, color, boardColor, listIndex, listCoun
   const createCard = useCreateCard(id, token);
   const updateList = useUpdateList(id, token);
   const deleteList = useDeleteList(token);
+  const confirm = useConfirmStore((s) => s.confirm);
   const [addingCard, setAddingCard] = useState(false);
   const [newCardTitle, setNewCardTitle] = useState('');
   const [showMenu, setShowMenu] = useState(false);
@@ -184,10 +186,14 @@ export default function List({ id, title, color, boardColor, listIndex, listCoun
     setShowMenu(false);
   };
 
-  const handleDeleteList = () => {
-    if (confirm('¿Estás seguro de que quieres eliminar esta lista? Se eliminarán todas las tarjetas dentro de ella.')) {
-      deleteList.mutate(id);
-    }
+  const handleDeleteList = async () => {
+    const ok = await confirm({
+      title: 'Eliminar lista',
+      message: '¿Estás seguro de que quieres eliminar esta lista? Se eliminarán todas las tarjetas dentro de ella.',
+      confirmText: 'Eliminar',
+      tone: 'danger',
+    });
+    if (ok) deleteList.mutate(id);
     setShowMenu(false);
   };
 

@@ -5,6 +5,7 @@ import { useRegister } from '../hooks/useAuth';
 import { useAuthStore } from '../store/auth';
 import { Link, useNavigate } from 'react-router-dom';
 import * as z from 'zod';
+import GoogleIcon from '../components/GoogleIcon';
 
 const schema = z.object({
   email: z.string().email(),
@@ -22,6 +23,7 @@ export default function RegisterPage() {
   const setAuth = useAuthStore((s) => s.setAuth);
   const navigate = useNavigate();
   const [error, setError] = useState('');
+  const googleLoginUrl = `${import.meta.env.VITE_API_URL}/auth/google/login`;
 
   const onSubmit = async (data: FormData) => {
     setError('');
@@ -58,6 +60,18 @@ export default function RegisterPage() {
           Registrarse
         </button>
       </form>
+      <div className="my-4 flex items-center gap-3">
+        <div className="h-px flex-1 bg-white/10" />
+        <span className="text-xs text-slate-400">o</span>
+        <div className="h-px flex-1 bg-white/10" />
+      </div>
+      <a
+        href={googleLoginUrl}
+        className="flex w-full items-center justify-center gap-2 rounded border border-white/10 bg-white/5 py-2 text-sm font-semibold text-white hover:bg-white/10"
+      >
+        <GoogleIcon size={16} />
+        Registrarse con Google
+      </a>
       <p className="mt-4 text-center text-slate-400 text-sm">
         ¿Ya tienes cuenta? <Link to="/login" className="text-indigo-400 hover:underline">Inicia sesión</Link>
       </p>
