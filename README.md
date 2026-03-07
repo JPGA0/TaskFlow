@@ -1,48 +1,62 @@
 # TaskFlow
 
-Clon funcional de Trello construido con **React 19 + Vite 8** en el frontend y **FastAPI 0.115** en el backend. Incluye drag & drop en tiempo real, autenticación con JWT/OAuth y despliegue en VPS Ubuntu.
+TaskFlow es una aplicación tipo Trello construida como proyecto full stack para portafolio. El enfoque es demostrar buena arquitectura, UX limpia y prácticas sólidas de desarrollo.
+
+## Demo
+- URL en producción: <ADD_DEPLOY_URL>
+
+## Funcionalidades
+- Autenticación con JWT y Google OAuth
+- CRUD de tableros y listas
+- CRUD de tarjetas con drag and drop
+- Archivado y restauración de listas por tablero
+- Interfaz responsive
+
+## Stack
+- Frontend: React 19, Vite 8, TypeScript, Tailwind CSS, React Query, Zustand, dnd‑kit, lucide‑react
+- Backend: FastAPI, SQLAlchemy 2 (async), Alembic, PostgreSQL, Redis
 
 ## Estructura del repositorio
-
 ```
-Docs/        → Plan y guías del proyecto
-frontend/    → Vite + React + Tailwind + Zustand + React Query
-backend/     → FastAPI + SQLAlchemy + Alembic + Pytest
+frontend/    Cliente React
+backend/     API FastAPI
 ```
 
-## Requisitos locales
+## Inicio rápido (local)
 
-- macOS con Homebrew
-- Node.js 20 (usando `nvm`)
-- Python 3.11 (usando `pyenv`)
-- PostgreSQL 16 y Redis activos localmente
-
-## Primer inicio rápido
-
+### Backend
 ```bash
-# Frontend
-cd frontend
-cp .env.local.example .env.local
-npm install
-npm run dev
-
-# Backend
 cd backend
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
+alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 ```
 
-## Scripts útiles
+### Frontend
+```bash
+cd frontend
+npm install
+cp .env.local.example .env.local
+npm run dev
+```
 
-- `npm run lint` – ESLint en el frontend.
-- `npm run build` – Build de producción del frontend.
-- `pytest` – Suite backend (requiere virtualenv activado).
+## Variables de entorno
+- Backend: ver `backend/.env.example`
+- Frontend: ver `frontend/.env.local.example`
 
-## Start combinado (opcional)
+## Tests
+```bash
+# backend
+cd backend
+pytest -v
 
-Ejecuta `./start.sh` desde la raíz para levantar ambos servicios en paralelo una vez configuradas las dependencias.
+# frontend
+cd frontend
+npm run lint
+```
 
 ## Calidad de código
 Este repositorio usa linting y formateo automático.
@@ -55,3 +69,6 @@ pre-commit install
 # ejecutar manualmente
 pre-commit run --all-files
 ```
+
+## Licencia
+Código fuente privado. Todos los derechos reservados.
