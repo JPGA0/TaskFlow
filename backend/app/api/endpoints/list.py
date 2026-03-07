@@ -17,7 +17,7 @@ async def create_list(
     current_user=Depends(get_current_user),
 ) -> ListRead:
     lst = await list_service.create_list(session, list_in, current_user.id)
-    return ListRead.from_orm(lst)
+    return ListRead.model_validate(lst)
 
 @router.get("/board/{board_id}", response_model=list[ListRead])
 async def list_lists(
@@ -26,7 +26,7 @@ async def list_lists(
     current_user=Depends(get_current_user),
 ) -> list[ListRead]:
     lists = await list_service.get_board_lists(session, board_id, current_user.id)
-    return [ListRead.from_orm(l) for l in lists]
+    return [ListRead.model_validate(l) for l in lists]
 
 @router.get("/{list_id}", response_model=ListRead)
 async def get_list(
@@ -37,7 +37,7 @@ async def get_list(
     lst = await list_service.get_list(session, list_id, current_user.id)
     if not lst:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
-    return ListRead.from_orm(lst)
+    return ListRead.model_validate(lst)
 
 @router.patch("/{list_id}", response_model=ListRead)
 async def update_list(
@@ -49,7 +49,7 @@ async def update_list(
     lst = await list_service.update_list(session, list_id, list_in, current_user.id)
     if not lst:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
-    return ListRead.from_orm(lst)
+    return ListRead.model_validate(lst)
 
 
 @router.patch("/{list_id}/reorder", response_model=ListRead)
@@ -62,7 +62,7 @@ async def reorder_list(
     lst = await list_service.reorder_list(session, list_id, list_in.position, current_user.id)
     if not lst:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
-    return ListRead.from_orm(lst)
+    return ListRead.model_validate(lst)
 
 @router.delete("/{list_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_list(

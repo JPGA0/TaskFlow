@@ -16,7 +16,7 @@ async def create_card(
     current_user=Depends(get_current_user),
 ) -> Card:
     card = await card_service.create_card(session, card_in, current_user.id)
-    return Card.from_orm(card)
+    return Card.model_validate(card)
 
 @router.get("/list/{list_id}", response_model=list[Card])
 async def list_cards(
@@ -25,7 +25,7 @@ async def list_cards(
     current_user=Depends(get_current_user),
 ) -> list[Card]:
     cards = await card_service.get_list_cards(session, list_id, current_user.id)
-    return [Card.from_orm(c) for c in cards]
+    return [Card.model_validate(c) for c in cards]
 
 @router.get("/{card_id}", response_model=Card)
 async def get_card(
@@ -36,7 +36,7 @@ async def get_card(
     card = await card_service.get_card(session, card_id, current_user.id)
     if not card:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Card not found")
-    return Card.from_orm(card)
+    return Card.model_validate(card)
 
 @router.patch("/{card_id}", response_model=Card)
 async def update_card(
@@ -48,7 +48,7 @@ async def update_card(
     card = await card_service.update_card(session, card_id, card_in, current_user.id)
     if not card:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Card not found")
-    return Card.from_orm(card)
+    return Card.model_validate(card)
 
 
 @router.patch("/{card_id}/move", response_model=Card)
@@ -67,7 +67,7 @@ async def move_card(
     )
     if not card:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Card not found")
-    return Card.from_orm(card)
+    return Card.model_validate(card)
 
 @router.delete("/{card_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_card(
