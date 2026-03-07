@@ -23,6 +23,11 @@ class CardUpdate(BaseModel):
     list_id: Optional[str] = Field(None, min_length=36, max_length=36)
     archived: Optional[bool] = None
 
+
+class CardMove(BaseModel):
+    list_id: str = Field(..., min_length=36, max_length=36)
+    position: int = Field(..., ge=0)
+
 class Card(CardBase):
     model_config = ConfigDict(from_attributes=True)
 

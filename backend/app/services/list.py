@@ -43,3 +43,27 @@ async def delete_list(session: AsyncSession, list_id: str, owner_id: str):
     if lst:
         await session.delete(lst)
         await session.commit()
+
+
+async def reorder_list(session: AsyncSession, list_id: str, new_position: int, owner_id: str):
+    lst = await get_list(session, list_id, owner_id)
+    if not lst:
+        return None
+
+    lists = await get_board_lists(session, lst.board_id, owner_id)
+    lists = [l for l in lists if l.id != list_id]
+
+    if new_position < 0:
+        new_position = 0
+    if new_position > len(lists):
+        new_position = len(lists)
+
+    lists.insert(new_position, lst)
+
+    for idx, item in enumerate(lists):
+        if item.position != idx:
+            item.position = idx
+
+    await session.commit()
+    await session.refresh(lst)
+    return lst

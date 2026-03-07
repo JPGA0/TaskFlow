@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user, get_db_session
-from app.schemas.list import ListCreate, ListRead, ListUpdate
+from app.schemas.list import ListCreate, ListRead, ListUpdate, ListReorder
 from app.models.list import List
 from app.services import list as list_service
 
@@ -47,6 +47,19 @@ async def update_list(
     current_user=Depends(get_current_user),
 ) -> ListRead:
     lst = await list_service.update_list(session, list_id, list_in, current_user.id)
+    if not lst:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
+    return ListRead.from_orm(lst)
+
+
+@router.patch("/{list_id}/reorder", response_model=ListRead)
+async def reorder_list(
+    list_id: str,
+    list_in: ListReorder,
+    session: AsyncSession = Depends(get_db_session),
+    current_user=Depends(get_current_user),
+) -> ListRead:
+    lst = await list_service.reorder_list(session, list_id, list_in.position, current_user.id)
     if not lst:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="List not found")
     return ListRead.from_orm(lst)

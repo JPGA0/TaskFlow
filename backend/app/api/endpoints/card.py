@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user, get_db_session
-from app.schemas.card import Card, CardCreate, CardUpdate
+from app.schemas.card import Card, CardCreate, CardUpdate, CardMove
 from app.services import card as card_service
 
 router = APIRouter()
@@ -46,6 +46,25 @@ async def update_card(
     current_user=Depends(get_current_user),
 ) -> Card:
     card = await card_service.update_card(session, card_id, card_in, current_user.id)
+    if not card:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Card not found")
+    return Card.from_orm(card)
+
+
+@router.patch("/{card_id}/move", response_model=Card)
+async def move_card(
+    card_id: str,
+    card_in: CardMove,
+    session: AsyncSession = Depends(get_db_session),
+    current_user=Depends(get_current_user),
+) -> Card:
+    card = await card_service.move_card(
+        session,
+        card_id,
+        card_in.list_id,
+        card_in.position,
+        current_user.id,
+    )
     if not card:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Card not found")
     return Card.from_orm(card)

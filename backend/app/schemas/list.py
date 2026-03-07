@@ -26,3 +26,7 @@ class ListUpdate(BaseModel):
     position: Optional[int] = None
     archived: Optional[bool] = None
     color: Optional[str] = Field(default=None, max_length=32)
+
+
+class ListReorder(BaseModel):
+    position: int = Field(ge=0)

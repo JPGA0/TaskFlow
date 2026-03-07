@@ -46,3 +46,43 @@ async def delete_card(session: AsyncSession, card_id: str, owner_id: str):
     if card:
         await session.delete(card)
         await session.commit()
+
+
+async def move_card(session: AsyncSession, card_id: str, target_list_id: str, target_position: int, owner_id: str):
+    card = await get_card(session, card_id, owner_id)
+    if not card:
+        return None
+
+    source_list_id = card.list_id
+
+    if target_position < 0:
+        target_position = 0
+
+    if source_list_id == target_list_id:
+        cards = await get_list_cards(session, source_list_id, owner_id)
+        cards = [c for c in cards if c.id != card_id]
+        if target_position > len(cards):
+            target_position = len(cards)
+        cards.insert(target_position, card)
+        for idx, item in enumerate(cards):
+            if item.position != idx:
+                item.position = idx
+    else:
+        source_cards = await get_list_cards(session, source_list_id, owner_id)
+        source_cards = [c for c in source_cards if c.id != card_id]
+        for idx, item in enumerate(source_cards):
+            if item.position != idx:
+                item.position = idx
+
+        target_cards = await get_list_cards(session, target_list_id, owner_id)
+        if target_position > len(target_cards):
+            target_position = len(target_cards)
+        target_cards.insert(target_position, card)
+        card.list_id = target_list_id
+        for idx, item in enumerate(target_cards):
+            if item.position != idx:
+                item.position = idx
+
+    await session.commit()
+    await session.refresh(card)
+    return card
