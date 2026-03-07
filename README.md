@@ -43,3 +43,15 @@ uvicorn app.main:app --reload --port 8000
 ## Start combinado (opcional)
 
 Ejecuta `./start.sh` desde la raíz para levantar ambos servicios en paralelo una vez configuradas las dependencias.
+
+## Calidad de código
+Este repositorio usa linting y formateo automático.
+
+```
+# instalar hooks
+pip install -r backend/requirements-dev.txt
+pre-commit install
+
+# ejecutar manualmente
+pre-commit run --all-files
+```
